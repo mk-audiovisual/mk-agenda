@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MK Agenda — Barbearia, Salão e Unhas</title>
+<meta name="description" content="Agenda online para barbearia, salão de beleza e estúdio de unhas, com link de agendamento, Modo Balcão com aviso por voz e integração com a Alexa.">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<style>
+:root{--bg:#080808;--card:#141414;--card2:#1b1b1b;--gold:#d4af37;--gold2:#f0d27a;--text:#f7f1de;--muted:#b8b0a0;--line:#2b2517;--ok:#37c978;--erro:#e05555}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:radial-gradient(900px 420px at 50% -120px,#3a2d0e 0%,var(--bg) 58%);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100dvh}
+.wrap{max-width:1080px;margin:0 auto;padding:14px 14px 90px}
+header.topo{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
+header.topo img{width:54px;height:54px;border-radius:14px;border:1px solid var(--line)}
+header.topo h1{font-size:21px;margin:0;line-height:1.15}
+header.topo p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.selo{margin-left:auto;background:#000;border:1px solid var(--line);color:var(--gold2);font-size:11px;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 14px 38px rgba(0,0,0,.45)}
+h2{font-size:19px;margin:0 0 10px}h3{font-size:16px;margin:16px 0 8px}
+.suave{color:var(--muted)}.pequeno{font-size:13px}.gold{color:var(--gold2)}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+input,select,textarea{width:100%;background:#0d0d0d;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px;font-size:16px;font-family:inherit}
+textarea{min-height:70px;resize:vertical}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:640px){.grade{grid-template-columns:1fr}}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#222;border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 16px;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;font-family:inherit}
+button.principal,.btn.principal{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#141414;border:0}
+button.perigo{border-color:#5a2323;color:#ff9a9a}
+button.mini{padding:7px 11px;font-size:13px;border-radius:999px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.linha{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.linha>*{flex:1}
+nav.abas{position:fixed;left:0;right:0;bottom:0;background:rgba(10,10,10,.96);border-top:1px solid var(--line);display:flex;overflow-x:auto;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+nav.abas button{flex:1 0 auto;background:none;border:0;color:var(--muted);font-size:12px;padding:10px 8px;border-radius:0;flex-direction:column;gap:2px}
+nav.abas button.ativo{color:var(--gold2)}
+nav.abas .ico{font-size:19px}
+.opcoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
+.opcao{background:#0d0d0d;border:1px solid var(--line);border-radius:14px;padding:14px;text-align:left;flex-direction:column;align-items:flex-start;gap:3px;width:100%}
+.opcao.ativo{border-color:var(--gold);background:rgba(212,175,55,.1)}
+.opcao b{font-size:16px}.opcao span{color:var(--muted);font-size:13px;font-weight:400}
+.dias{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}
+.dia{flex:0 0 auto;flex-direction:column;gap:1px;padding:10px 13px;border-radius:14px}
+.dia.ativo{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#141414;border:0}
+.dia small{font-weight:400;opacity:.8}
+.horas{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:9px;margin-top:8px}
+.hora{padding:13px 6px;font-size:16px}
+.hora.ativo{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#141414;border:0}
+.item{display:flex;gap:12px;align-items:flex-start;background:#0d0d0d;border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px}
+.item .hora-grande{font-size:20px;font-weight:800;color:var(--gold2);min-width:62px}
+.item .corpo{flex:1;min-width:0}
+.item .acoes{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.etiqueta{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.04em;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted);text-transform:uppercase}
+.etiqueta.ok{color:var(--ok);border-color:#1e4d33}.etiqueta.erro{color:#ff9a9a;border-color:#5a2323}
+.etiqueta.gold{color:var(--gold2);border-color:var(--gold)}
+.aviso{border:1px solid var(--gold);background:rgba(212,175,55,.09);border-radius:14px;padding:13px;margin:12px 0;line-height:1.45}
+.aviso.erro{border-color:#5a2323;background:rgba(224,85,85,.09)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;background:#1d1d1d;border:1px solid var(--gold);color:var(--text);padding:12px 18px;border-radius:999px;z-index:60;display:none;max-width:92vw;text-align:center;font-size:14px;box-shadow:0 12px 34px rgba(0,0,0,.6)}
+.balcao{text-align:center}
+.balcao .relogio{font-size:clamp(44px,10vw,96px);font-weight:800;color:var(--gold2);line-height:1}
+.balcao .data{color:var(--muted);font-size:clamp(15px,3vw,22px);margin-top:6px;text-transform:capitalize}
+.balcao .proximo{border:2px solid var(--gold);border-radius:22px;padding:22px;margin:20px 0;background:rgba(212,175,55,.08)}
+.balcao .proximo .quem{font-size:clamp(30px,7vw,58px);font-weight:800;line-height:1.1}
+.balcao .proximo .oque{font-size:clamp(17px,3.6vw,26px);color:var(--muted);margin-top:8px}
+.balcao .alerta{border:2px solid var(--ok);background:rgba(55,201,120,.13);border-radius:22px;padding:22px;margin:18px 0}
+.balcao .alerta .titulo{font-size:clamp(24px,5.5vw,42px);font-weight:800}
+.balcao .alerta .texto{font-size:clamp(18px,4vw,30px);margin-top:8px}
+.balcao .lista{text-align:left;max-width:720px;margin:0 auto}
+.rodape{text-align:center;color:var(--muted);font-size:12px;padding:18px 0 4px;line-height:1.6}
+.oculto{display:none!important}
+.chave{word-break:break-all;background:#0d0d0d;border:1px dashed var(--gold);border-radius:12px;padding:13px;font-family:ui-monospace,monospace;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topo">
+    <img src="./icon-192.png" alt="MK">
+    <div>
+      <h1 id="tituloSistema">MK Agenda</h1>
+      <p id="subtituloSistema">Barbearia, salão e unhas</p>
+    </div>
+    <span class="selo">v1</span>
+  </header>
+  <main id="app"><div class="card"><p class="suave">Carregando…</p></div></main>
+  <div class="rodape">MK APPs · Desenvolvedor: Claudinho Maceió</div>
+</div>
+<nav class="abas oculto" id="abas"></nav>
+<div id="toast"></div>
+<script>
+"use strict";
+const SB_URL="https://pxgseazqbdsiqinrosio.supabase.co";
+const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB4Z3NlYXpxYmRzaXFpbnJvc2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTMwNzksImV4cCI6MjExMjQ4OTA3OX0.D00byY4-gl_cq_DErYjOj2E335kQTkjDSz4e8VXgTPo";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const soDig=s=>String(s||"").replace(/\D/g,"");
+const dinheiro=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+function toast(msg){const t=$("#toast");t.textContent=msg;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",4200);}
+async function rpc(nome,corpo){
+  const r=await fetch(SB_URL+"/rest/v1/rpc/"+nome,{method:"POST",
+    headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},
+    body:JSON.stringify(corpo||{})});
+  const txt=await r.text();let dados=null;
+  try{dados=txt?JSON.parse(txt):null;}catch(e){}
+  if(!r.ok)throw new Error((dados&&(dados.message||dados.hint))||"Não foi possível falar com o servidor. Confira a internet.");
+  return dados;
+}
+async function sha256(txt){
+  const buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(txt));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");
+}
+const TZ="America/Sao_Paulo";
+function hojeISO(d){d=d||new Date();return new Intl.DateTimeFormat("en-CA",{timeZone:TZ}).format(d);}
+function somarDias(iso,n){const d=new Date(iso+"T12:00:00-03:00");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+function fmtData(iso){if(!iso)return"—";const p=String(iso).slice(0,10).split("-");return p[2]+"/"+p[1]+"/"+p[0];}
+function fmtHora(ts){return new Intl.DateTimeFormat("pt-BR",{timeZone:TZ,hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(ts));}
+function diaSemanaNome(iso){return new Intl.DateTimeFormat("pt-BR",{timeZone:TZ,weekday:"long"}).format(new Date(iso+"T12:00:00-03:00"));}
+const STATUS={marcado:"Marcado",confirmado:"Confirmado",chegou:"Chegou",atendendo:"Atendendo",concluido:"Concluído",cancelado:"Cancelado",faltou:"Faltou"};
+const TIPO_LOJA={barbearia:"Barbearia",salao:"Salão de beleza",unhas:"Estúdio de unhas",estudio:"Estúdio",outro:"Loja"};
+const PROF_ROTULO={barbearia:"barbeiro",salao:"profissional",unhas:"manicure",estudio:"profissional",outro:"profissional"};
+
+/* ===== lógica pura de horários livres (testável) ===== */
+function horariosLivres(config,dataISO,duracaoMin,ocupados,profissionalId,profissionais,agora){
+  const cfg=config||{};const horarios=cfg.horarios||{};
+  const dow=new Date(dataISO+"T12:00:00-03:00").getUTCDay();
+  const faixa=horarios[String(dow)];
+  if(!faixa)return[];
+  const intervalo=Math.max(5,cfg.intervalo_min||30);
+  const antecedencia=cfg.antecedencia_min==null?30:cfg.antecedencia_min;
+  const p1=faixa[0].split(":").map(Number),p2=faixa[1].split(":").map(Number);
+  const abre=p1[0]*60+p1[1],fecha=p2[0]*60+p2[1];
+  let almoco=null;
+  if(cfg.almoco){const a=cfg.almoco[0].split(":").map(Number),b=cfg.almoco[1].split(":").map(Number);almoco=[a[0]*60+a[1],b[0]*60+b[1]];}
+  const profs=profissionalId?[profissionalId]:(profissionais||[]).map(p=>p.id);
+  if(!profs.length)return[];
+  const agoraMs=(agora?new Date(agora):new Date()).getTime();
+  const livres=[];
+  for(let ini=abre;ini+duracaoMin<=fecha;ini+=intervalo){
+    const fim=ini+duracaoMin;
+    if(almoco&&ini<almoco[1]&&fim>almoco[0])continue;
+    const hh=String(Math.floor(ini/60)).padStart(2,"0"),mm=String(ini%60).padStart(2,"0");
+    const iniMs=new Date(dataISO+"T"+hh+":"+mm+":00-03:00").getTime(),fimMs=iniMs+duracaoMin*60000;
+    if(iniMs<agoraMs+antecedencia*60000)continue;
+    const algumLivre=profs.some(pid=>!(ocupados||[]).some(o=>
+      o.profissional_id===pid&&new Date(o.inicio).getTime()<fimMs&&new Date(o.fim).getTime()>iniMs));
+    if(algumLivre)livres.push(hh+":"+mm);
+  }
+  return livres;
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={horariosLivres};}
+
+/* ================= LINK PÚBLICO DO CLIENTE (?loja=slug) ================= */
+const params=new URLSearchParams(location.search);
+const SLUG=(params.get("loja")||"").trim();
+let PUB=null; // {loja,profissionais,servicos}
+let escPub={servico:null,profissional:"",data:hojeISO(),hora:"",ocupados:[]};
+async function iniciarPublico(){
+  try{
+    PUB=await rpc("ag_publico_loja",{p_slug:SLUG});
+    if(!PUB){$("#app").innerHTML='<div class="card"><h2>Loja não encontrada</h2><p class="suave">Confira o link que a loja te enviou. Se o problema continuar, chama a loja no WhatsApp.</p></div>';return;}
+    $("#tituloSistema").textContent=PUB.loja.nome;
+    $("#subtituloSistema").textContent=(TIPO_LOJA[PUB.loja.tipo]||"Agenda")+" · agende seu horário";
+    document.title=PUB.loja.nome+" — Agendar horário";
+    if(!PUB.servicos.length||!PUB.profissionais.length){
+      $("#app").innerHTML='<div class="card"><h2>Agenda em preparação</h2><p class="suave">A loja ainda está montando os serviços e a equipe. Tente de novo mais tarde'+(PUB.loja.whatsapp?' ou chama no <a class="gold" href="https://wa.me/55'+soDig(PUB.loja.whatsapp)+'" target="_blank" rel="noopener">WhatsApp da loja</a>':'')+'.</p></div>';return;
+    }
+    escPub.servico=PUB.servicos[0].id;
+    await carregarOcupadosPub();
+    renderPublico();
+  }catch(e){$("#app").innerHTML='<div class="card"><h2>Não consegui carregar</h2><p class="suave">'+esc(e.message)+'</p><div class="linha"><button class="principal" onclick="location.reload()">Tentar de novo</button></div></div>';}
+}
+async function carregarOcupadosPub(){
+  escPub.ocupados=await rpc("ag_publico_ocupados",{p_slug:SLUG,p_data:escPub.data})||[];
+}
+function servicoPub(){return PUB.servicos.find(s=>s.id===escPub.servico);}
+window.pubServico=id=>{escPub.servico=id;escPub.hora="";renderPublico();};
+window.pubProf=id=>{escPub.profissional=id;escPub.hora="";renderPublico();};
+window.pubData=async iso=>{escPub.data=iso;escPub.hora="";await carregarOcupadosPub();renderPublico();};
+window.pubHora=h=>{escPub.hora=h;renderPublico();};
+function renderPublico(){
+  const loja=PUB.loja,serv=servicoPub();
+  const rotuloProf=PROF_ROTULO[loja.tipo]||"profissional";
+  const diasMax=Math.min(30,(loja.config&&loja.config.dias_max)||30);
+  let dias="";
+  for(let i=0;i<diasMax;i++){
+    const iso=somarDias(hojeISO(),i);
+    const dow=new Date(iso+"T12:00:00-03:00").getUTCDay();
+    const aberto=loja.config&&loja.config.horarios&&loja.config.horarios[String(dow)];
+    dias+='<button class="dia'+(iso===escPub.data?" ativo":"")+'" '+(aberto?'onclick="pubData(\''+iso+'\')"':"disabled")+'>'
+      +'<small>'+(i===0?"hoje":diaSemanaNome(iso).slice(0,3))+'</small><b>'+iso.slice(8,10)+"/"+iso.slice(5,7)+"</b></button>";
+  }
+  const livres=horariosLivres(loja.config,escPub.data,serv.duracao_min,escPub.ocupados,
+    escPub.profissional||null,PUB.profissionais);
+  $("#app").innerHTML=
+  '<div class="card"><h2>1. Escolha o serviço</h2><div class="opcoes">'
+  +PUB.servicos.map(s=>'<button class="opcao'+(s.id===escPub.servico?" ativo":"")+'" onclick="pubServico(\''+s.id+'\')"><b>'+esc(s.nome)+'</b><span>'+s.duracao_min+' min · '+dinheiro(s.preco)+'</span></button>').join("")
+  +'</div><h3>2. Escolha o '+rotuloProf+'</h3><div class="opcoes">'
+  +'<button class="opcao'+(!escPub.profissional?" ativo":"")+'" onclick="pubProf(\'\')"><b>Qualquer um</b><span>quem estiver livre</span></button>'
+  +PUB.profissionais.map(p=>'<button class="opcao'+(p.id===escPub.profissional?" ativo":"")+'" onclick="pubProf(\''+p.id+'\')"><b>'+esc(p.nome)+'</b><span>'+esc(p.especialidade||"")+'</span></button>').join("")
+  +'</div><h3>3. Escolha o dia</h3><div class="dias">'+dias+'</div>'
+  +'<h3>4. Horários livres — '+esc(diaSemanaNome(escPub.data))+", "+fmtData(escPub.data)+'</h3>'
+  +(livres.length?'<div class="horas">'+livres.map(h=>'<button class="hora'+(h===escPub.hora?" ativo":"")+'" onclick="pubHora(\''+h+'\')">'+h+"</button>").join("")+"</div>"
+    :'<p class="suave">Nenhum horário livre nesse dia para esse serviço. Escolha outro dia.</p>')
+  +'</div>'
+  +'<div class="card"><h2>5. Seus dados</h2>'
+  +'<label for="pub_nome">Seu nome *</label><input id="pub_nome" autocomplete="name" placeholder="Nome e sobrenome">'
+  +'<label for="pub_whats">Seu WhatsApp com DDD *</label><input id="pub_whats" inputmode="tel" autocomplete="tel" placeholder="(11) 99999-9999">'
+  +'<label for="pub_obs">Observação (opcional)</label><input id="pub_obs" placeholder="Ex.: chego 5 min antes">'
+  +(escPub.hora?'<div class="aviso"><b>Resumo:</b> '+esc(serv.nome)+" · "+fmtData(escPub.data)+" às "+escPub.hora+" · "+dinheiro(serv.preco)+"</div>"
+    :'<div class="aviso">Escolha um horário livre acima para confirmar.</div>')
+  +'<div class="linha"><button class="principal" id="pub_confirmar" '+(escPub.hora?"":"disabled")+' onclick="pubConfirmar()">Confirmar meu horário</button></div>'
+  +'<p class="suave pequeno">Ao confirmar, a loja recebe seu agendamento na hora. Se precisar remarcar, chama a loja no WhatsApp.</p></div>';
+}
+window.pubConfirmar=async()=>{
+  const nome=$("#pub_nome").value.trim(),whats=soDig($("#pub_whats").value),obs=$("#pub_obs").value.trim();
+  if(nome.length<2){toast("Informe seu nome.");return;}
+  if(whats.length<10){toast("Informe seu WhatsApp com DDD.");return;}
+  const btn=$("#pub_confirmar");btn.disabled=true;btn.textContent="Confirmando…";
+  try{
+    const inicio=escPub.data+"T"+escPub.hora+":00-03:00";
+    const r=await rpc("ag_publico_agendar",{p_slug:SLUG,p_nome:nome,p_whatsapp:whats,
+      p_servico_id:escPub.servico,p_profissional_id:escPub.profissional||null,
+      p_inicio:inicio,p_obs:obs});
+    const prof=PUB.profissionais.find(p=>p.id===r.profissional_id);
+    const loja=PUB.loja;
+    const msg="Olá! Acabei de agendar pelo link: "+r.servico+" em "+fmtData(escPub.data)
+      +" às "+escPub.hora+(prof?" com "+prof.nome:"")+". Meu nome é "+nome+".";
+    $("#app").innerHTML='<div class="card" style="text-align:center"><div style="font-size:54px">✅</div>'
+      +'<h2>Horário marcado, '+esc(nome.split(" ")[0])+'!</h2>'
+      +'<p><b>'+esc(r.servico)+'</b><br>'+esc(diaSemanaNome(escPub.data))+", "+fmtData(escPub.data)+" às "+escPub.hora
+      +(prof?"<br>com <b>"+esc(prof.nome)+"</b>":"")+"<br>"+dinheiro(r.valor)+"</p>"
+      +(loja.endereco?'<p class="suave">'+esc(loja.endereco)+"</p>":"")
+      +'<p class="suave">Chegue com 5 minutos de antecedência. Se precisar remarcar, avise a loja.</p>'
+      +'<div class="linha">'
+      +(loja.whatsapp?'<a class="btn principal" target="_blank" rel="noopener" href="https://wa.me/55'+soDig(loja.whatsapp)+"?text="+encodeURIComponent(msg)+'">Falar com a loja no WhatsApp</a>':"")
+      +'<button onclick="location.reload()">Agendar outro horário</button></div></div>';
+    window.scrollTo(0,0);
+  }catch(e){toast(e.message);btn.disabled=false;btn.textContent="Confirmar meu horário";
+    await carregarOcupadosPub();const n=$("#pub_nome").value,w=$("#pub_whats").value;renderPublico();
+    $("#pub_nome").value=n;$("#pub_whats").value=w;}
+};
+
+/* ================= ADMIN (login da Central) ================= */
+let ADM={login:"",hash:"",lojas:[],loja:null,dados:null,aba:"agenda",
+  data:hojeISO(),visao:"dia",balcaoTimer:null,avisosMostrados:new Set(),chaveNova:""};
+const ABAS=[["agenda","📅","Agenda"],["agendar","➕","Agendar"],["clientes","👥","Clientes"],
+  ["equipe","✂️","Equipe"],["servicos","💈","Serviços"],["financeiro","💰","Financeiro"],
+  ["balcao","🔊","Balcão"],["loja","⚙️","Loja/Alexa"],["aprenda","▶","Aprenda"]];
+function renderAbas(){
+  const nav=$("#abas");nav.classList.remove("oculto");
+  nav.innerHTML=ABAS.map(([id,ico,rot])=>'<button class="'+(ADM.aba===id?"ativo":"")+'" onclick="irAba(\''+id+'\')"><span class="ico">'+ico+"</span>"+rot+"</button>").join("");
+}
+window.irAba=id=>{
+  ADM.aba=id;renderAbas();
+  if(id!=="balcao"&&ADM.balcaoTimer){clearInterval(ADM.balcaoTimer);ADM.balcaoTimer=null;}
+  renderAdmin();
+};
+function renderLogin(){
+  $("#app").innerHTML='<div class="card"><h2>Área da loja</h2>'
+  +'<p class="suave">Entre com o login da Central MK. O cliente agenda pelo link público da loja, sem login.</p>'
+  +'<label for="adm_login">Login</label><input id="adm_login" autocomplete="username">'
+  +'<label for="adm_senha">Senha</label><input id="adm_senha" type="password" autocomplete="current-password">'
+  +'<div class="linha"><button class="principal" onclick="admEntrar()">Entrar</button></div>'
+  +'<p class="suave pequeno">Esqueceu a senha? A troca é feita na Central, com aprovação do administrador.</p></div>';
+}
+window.admEntrar=async()=>{
+  const login=$("#adm_login").value.trim(),senha=$("#adm_senha").value;
+  if(!login||!senha){toast("Informe login e senha.");return;}
+  try{
+    ADM.login=login;ADM.hash=await sha256(login+"|"+senha);
+    ADM.lojas=await rpc("ag_admin_lojas",{p_login:ADM.login,p_senha_hash:ADM.hash})||[];
+    sessionStorage.setItem("ag_adm",JSON.stringify({login:ADM.login,hash:ADM.hash}));
+    if(ADM.lojas.length){ADM.loja=ADM.lojas[0];await carregarDados();}
+    renderAbas();renderAdmin();
+  }catch(e){toast(e.message==="sem permissao"?"Login ou senha não conferem, ou sem permissão neste sistema.":e.message);}
+};
+async function carregarDados(){
+  if(!ADM.loja)return;
+  const de=somarDias(hojeISO(),-31),ate=somarDias(hojeISO(),31);
+  ADM.dados=await rpc("ag_admin_dados",{p_login:ADM.login,p_senha_hash:ADM.hash,
+    p_loja_id:ADM.loja.id,p_de:de,p_ate:ate});
+}
+async function recarregar(){await carregarDados();renderAdmin();}
+window.trocarLoja=async id=>{
+  ADM.loja=ADM.lojas.find(l=>l.id===id)||ADM.loja;
+  await carregarDados();renderAdmin();
+};
+function seletorLoja(){
+  if(ADM.lojas.length<2)return"";
+  return '<label for="sel_loja">Loja</label><select id="sel_loja" onchange="trocarLoja(this.value)">'
+    +ADM.lojas.map(l=>'<option value="'+l.id+'"'+(ADM.loja&&l.id===ADM.loja.id?" selected":"")+">"+esc(l.nome)+"</option>").join("")+"</select>";
+}
+function agendamentosDoDia(iso){
+  return (ADM.dados.agendamentos||[]).filter(a=>
+    new Intl.DateTimeFormat("en-CA",{timeZone:TZ}).format(new Date(a.inicio))===iso);
+}
+function itemAgendamento(a,comAcoes){
+  const whats=soDig(a.cliente_whatsapp||"");
+  const lembrete="Olá, "+(a.cliente_nome||"")+"! Passando para lembrar do seu horário de "
+    +(a.servico_nome||"")+" hoje às "+fmtHora(a.inicio)+" aqui na "+(ADM.loja?ADM.loja.nome:"loja")+". Te esperamos!";
+  const et=a.status==="concluido"?"ok":(a.status==="cancelado"||a.status==="faltou")?"erro":"gold";
+  let acoes="";
+  if(comAcoes&&!["concluido","cancelado","faltou"].includes(a.status)){
+    acoes='<div class="acoes">'
+      +'<button class="mini" onclick="admStatus(\''+a.id+'\',\'chegou\')">Chegou</button>'
+      +'<button class="mini" onclick="admStatus(\''+a.id+'\',\'atendendo\')">Atendendo</button>'
+      +'<button class="mini" onclick="admConcluir(\''+a.id+'\')">Concluir e receber</button>'
+      +(whats?'<a class="btn mini" target="_blank" rel="noopener" href="https://wa.me/55'+whats+"?text="+encodeURIComponent(lembrete)+'">Lembrar no WhatsApp</a>':"")
+      +'<button class="mini perigo" onclick="admStatus(\''+a.id+'\',\'cancelado\')">Cancelar</button>'
+      +'<button class="mini" onclick="admStatus(\''+a.id+'\',\'faltou\')">Faltou</button></div>';
+  }else if(comAcoes&&a.status==="concluido"&&!a.pago){
+    acoes='<div class="acoes"><button class="mini" onclick="admConcluir(\''+a.id+'\')">Marcar como pago</button></div>';
+  }
+  return '<div class="item"><div class="hora-grande">'+fmtHora(a.inicio)+'</div><div class="corpo">'
+    +"<b>"+esc(a.cliente_nome||"Cliente")+"</b> "
+    +'<span class="etiqueta '+et+'">'+(STATUS[a.status]||a.status)+"</span> "
+    +(a.pago?'<span class="etiqueta ok">pago</span>':"")
+    +'<div class="suave pequeno">'+esc(a.servico_nome||"")+" · com "+esc(a.profissional_nome||"—")
+    +" · "+dinheiro(a.valor)+" · via "+esc(a.origem)+(a.obs?" · "+esc(a.obs):"")+"</div>"
+    +acoes+"</div></div>";
+}
+window.admStatus=async(id,status)=>{
+  if(status==="cancelado"&&!confirm("Cancelar esse agendamento? O horário volta a ficar livre."))return;
+  try{await rpc("ag_admin_atualizar_agendamento",{p_login:ADM.login,p_senha_hash:ADM.hash,
+    p_id:id,p_dados:{status}});toast("Atualizado.");await recarregar();}
+  catch(e){toast(e.message);}
+};
+window.admConcluir=async id=>{
+  const a=(ADM.dados.agendamentos||[]).find(x=>x.id===id);if(!a)return;
+  const forma=prompt("Forma de pagamento (Pix, cartão, dinheiro):","Pix");
+  if(forma===null)return;
+  try{await rpc("ag_admin_atualizar_agendamento",{p_login:ADM.login,p_senha_hash:ADM.hash,
+    p_id:id,p_dados:{status:"concluido",pago:true,forma_pagamento:forma}});
+    toast("Concluído e recebido: "+dinheiro(a.valor));await recarregar();}
+  catch(e){toast(e.message);}
+};
+function renderAgenda(){
+  const hoje=hojeISO();
+  let h='<div class="card"><h2>Agenda — '+esc(ADM.loja.nome)+"</h2>"+seletorLoja()
+    +'<div class="grade"><div><label for="ag_data">Dia</label><input type="date" id="ag_data" value="'+ADM.data+'" onchange="ADM.data=this.value;renderAdmin()"></div>'
+    +'<div><label>Visão</label><div class="linha" style="margin-top:0">'
+    +'<button class="'+(ADM.visao==="dia"?"principal":"")+'" onclick="ADM.visao=\'dia\';renderAdmin()">Dia</button>'
+    +'<button class="'+(ADM.visao==="semana"?"principal":"")+'" onclick="ADM.visao=\'semana\';renderAdmin()">Semana</button></div></div></div>';
+  const pendentes=(ADM.dados.avisos||[]).filter(a=>a.tipo==="mensagem_cliente");
+  if(pendentes.length){
+    h+='<div class="aviso"><b>Mensagens pedidas pela Alexa ('+pendentes.length+'):</b>'
+      +pendentes.map(a=>'<div style="margin-top:8px">'+esc(a.texto)+": “"+esc(a.mensagem)+"” "
+        +(a.telefone?'<a class="btn mini principal" target="_blank" rel="noopener" href="https://wa.me/55'+soDig(a.telefone)+"?text="+encodeURIComponent(a.mensagem)+'" onclick="admAvisoEnviado(\''+a.id+'\')">Enviar no WhatsApp</a>':"")
+        +' <button class="mini" onclick="admAvisoEnviado(\''+a.id+'\')">Já enviei</button></div>').join("")+"</div>";
+  }
+  if(ADM.visao==="dia"){
+    const lista=agendamentosDoDia(ADM.data);
+    h+="<h3>"+esc(diaSemanaNome(ADM.data))+", "+fmtData(ADM.data)+(ADM.data===hoje?" (hoje)":"")+"</h3>"
+      +(lista.length?lista.map(a=>itemAgendamento(a,true)).join("")
+        :'<p class="suave">Nenhum agendamento nesse dia. Compartilhe o link da loja ou toque em Agendar.</p>');
+  }else{
+    for(let i=0;i<7;i++){
+      const iso=somarDias(ADM.data,i),lista=agendamentosDoDia(iso)
+        .filter(a=>!["cancelado","faltou"].includes(a.status));
+      h+="<h3>"+esc(diaSemanaNome(iso))+", "+fmtData(iso)+" — "+lista.length+" horário(s)</h3>"
+        +(lista.length?lista.map(a=>itemAgendamento(a,true)).join(""):'<p class="suave pequeno">Livre.</p>');
+    }
+  }
+  h+="</div>";
+  $("#app").innerHTML=h;
+}
+window.admAvisoEnviado=async id=>{
+  try{await rpc("ag_admin_aviso_status",{p_login:ADM.login,p_senha_hash:ADM.hash,p_id:id,p_status:"enviado"});
+    await recarregar();}catch(e){toast(e.message);}
+};
+let escAdm={servico:"",profissional:"",data:hojeISO(),hora:""};
+function renderAgendar(){
+  const profs=(ADM.dados.profissionais||[]).filter(p=>p.ativo);
+  const servs=(ADM.dados.servicos||[]).filter(s=>s.ativo);
+  if(!profs.length||!servs.length){
+    $("#app").innerHTML='<div class="card"><h2>Agendar</h2><div class="aviso">Antes de agendar, cadastre pelo menos um profissional na aba <b>Equipe</b> e um serviço na aba <b>Serviços</b>.</div></div>';return;
+  }
+  if(!escAdm.servico)escAdm.servico=servs[0].id;
+  const serv=servs.find(s=>s.id===escAdm.servico)||servs[0];
+  const ocupados=agendamentosDoDia(escAdm.data)
+    .filter(a=>!["cancelado","faltou"].includes(a.status))
+    .map(a=>({profissional_id:a.profissional_id,inicio:a.inicio,fim:a.fim}));
+  const livres=horariosLivres(ADM.loja.config,escAdm.data,serv.duracao_min,ocupados,
+    escAdm.profissional||null,profs,new Date(Date.now()-24*3600*1000));
+  $("#app").innerHTML='<div class="card"><h2>Agendar cliente</h2>'+seletorLoja()
+    +'<label for="na_nome">Nome do cliente *</label><input id="na_nome" list="lista_clientes" placeholder="Nome">'
+    +'<datalist id="lista_clientes">'+(ADM.dados.clientes||[]).map(c=>'<option value="'+esc(c.nome)+'">').join("")+"</datalist>"
+    +'<label for="na_whats">WhatsApp com DDD</label><input id="na_whats" inputmode="tel" placeholder="(11) 99999-9999">'
+    +'<div class="grade"><div><label for="na_servico">Serviço</label><select id="na_servico" onchange="escAdm.servico=this.value;escAdm.hora=\'\';renderAdmin()">'
+    +servs.map(s=>'<option value="'+s.id+'"'+(s.id===serv.id?" selected":"")+">"+esc(s.nome)+" · "+s.duracao_min+" min · "+dinheiro(s.preco)+"</option>").join("")+"</select></div>"
+    +'<div><label for="na_prof">Profissional</label><select id="na_prof" onchange="escAdm.profissional=this.value;escAdm.hora=\'\';renderAdmin()">'
+    +'<option value="">Qualquer um livre</option>'
+    +profs.map(p=>'<option value="'+p.id+'"'+(p.id===escAdm.profissional?" selected":"")+">"+esc(p.nome)+"</option>").join("")+"</select></div></div>"
+    +'<label for="na_data">Dia</label><input type="date" id="na_data" value="'+escAdm.data+'" onchange="escAdm.data=this.value;escAdm.hora=\'\';renderAdmin()">'
+    +"<h3>Horários livres</h3>"
+    +(livres.length?'<div class="horas">'+livres.map(h=>'<button class="hora'+(h===escAdm.hora?" ativo":"")+'" onclick="escAdm.hora=\''+h+'\';renderAdmin()">'+h+"</button>").join("")+"</div>"
+      :'<p class="suave">Nenhum horário livre nesse dia (ou loja fechada). Você ainda pode forçar um horário abaixo.</p>')
+    +'<label for="na_hora_manual">Ou digite o horário (encaixe)</label><input type="time" id="na_hora_manual" value="'+esc(escAdm.hora)+'">'
+    +'<div class="linha"><button class="principal" onclick="admAgendar()">Marcar horário</button></div></div>';
+}
+window.admAgendar=async()=>{
+  const nome=$("#na_nome").value.trim(),whats=soDig($("#na_whats").value);
+  const hora=$("#na_hora_manual").value||escAdm.hora;
+  if(nome.length<2){toast("Informe o nome do cliente.");return;}
+  if(!hora){toast("Escolha um horário.");return;}
+  try{
+    const r=await rpc("ag_admin_agendar",{p_login:ADM.login,p_senha_hash:ADM.hash,
+      p_loja_id:ADM.loja.id,p_nome:nome,p_whatsapp:whats,p_servico_id:escAdm.servico,
+      p_profissional_id:escAdm.profissional||null,
+      p_inicio:escAdm.data+"T"+hora+":00-03:00",p_obs:""});
+    toast("Marcado: "+nome+", "+fmtData(escAdm.data)+" às "+hora+".");
+    escAdm.hora="";ADM.data=escAdm.data;await carregarDados();irAba("agenda");
+  }catch(e){toast(e.message);}
+};
+
+/* ===== cadastros ===== */
+let buscaCliente="";
+function renderClientes(){
+  const clientes=(ADM.dados.clientes||[]).filter(c=>
+    !buscaCliente||c.nome.toLowerCase().includes(buscaCliente.toLowerCase()));
+  $("#app").innerHTML='<div class="card"><h2>Clientes</h2>'+seletorLoja()
+    +'<label for="busca_cli">Buscar</label><input id="busca_cli" value="'+esc(buscaCliente)+'" placeholder="Nome do cliente" oninput="buscaCliente=this.value;renderClientes();var e=document.getElementById(\'busca_cli\');e.focus();e.setSelectionRange(e.value.length,e.value.length)">'
+    +"<h3>"+clientes.length+" cliente(s)</h3>"
+    +(clientes.length?clientes.map(c=>{
+        const total=(ADM.dados.agendamentos||[]).filter(a=>a.cliente_id===c.id&&a.status==="concluido").length;
+        const whats=soDig(c.whatsapp||"");
+        return '<div class="item"><div class="corpo"><b>'+esc(c.nome)+"</b>"
+          +'<div class="suave pequeno">'+(whats?esc(c.whatsapp):"sem WhatsApp")+" · "+total+" atendimento(s) concluído(s)"+(c.obs?" · "+esc(c.obs):"")+"</div>"
+          +'<div class="acoes">'
+          +(whats?'<a class="btn mini" target="_blank" rel="noopener" href="https://wa.me/55'+whats+'">WhatsApp</a>':"")
+          +'<button class="mini" onclick="editarCliente(\''+c.id+'\')">Editar</button>'
+          +'<button class="mini perigo" onclick="excluirCadastro(\'cliente\',\''+c.id+'\',\''+esc(c.nome)+'\')">Excluir</button>'
+          +"</div></div></div>";}).join("")
+      :'<p class="suave">Nenhum cliente encontrado. Cliente novo entra sozinho ao agendar pelo link.</p>')
+    +'<h3>Novo cliente</h3><div class="grade">'
+    +'<div><label for="nc_nome">Nome *</label><input id="nc_nome"></div>'
+    +'<div><label for="nc_whats">WhatsApp com DDD</label><input id="nc_whats" inputmode="tel"></div></div>'
+    +'<div class="linha"><button class="principal" onclick="salvarCliente()">Cadastrar cliente</button></div></div>';
+}
+window.salvarCliente=async(id)=>{
+  const nome=(id?prompt("Nome do cliente:"):$("#nc_nome").value.trim());
+  if(!nome)return;
+  const whats=id?prompt("WhatsApp com DDD (só números):"):soDig($("#nc_whats").value);
+  if(whats===null)return;
+  try{await rpc("ag_admin_salvar_cadastro",{p_login:ADM.login,p_senha_hash:ADM.hash,
+    p_loja_id:ADM.loja.id,p_tipo:"cliente",p_id:id||null,
+    p_dados:{nome,whatsapp:soDig(whats)}});toast("Cliente salvo.");await recarregar();}
+  catch(e){toast(e.message);}
+};
+window.editarCliente=id=>{
+  const c=(ADM.dados.clientes||[]).find(x=>x.id===id);if(!c)return;
+  const nome=prompt("Nome do cliente:",c.nome);if(!nome)return;
+  const whats=prompt("WhatsApp com DDD:",c.whatsapp||"");if(whats===null)return;
+  rpc("ag_admin_salvar_cadastro",{p_login:ADM.login,p_senha_hash:ADM.hash,
+    p_loja_id:ADM.loja.id,p_tipo:"cliente",p_id:id,p_dados:{nome,whatsapp:soDig(whats)}})
+    .then(()=>recarregar()).catch(e=>toast(e.message));
+};
+window.excluirCadastro=async(tipo,id,nome)=>{
+  if(!confirm("Excluir "+nome+"? Os agendamentos antigos continuam no histórico."))return;
+  try{await rpc("ag_admin_salvar_cadastro",{p_login:ADM.login,p_senha_hash:ADM.hash,
+    p_loja_id:ADM.loja.id,p_tipo:tipo,p_id:id,p_dados:{excluir:true}});
+    toast("Excluído.");await recarregar();}catch(e){toast(e.message);}
+};
+function renderEquipe(){
+  const profs=ADM.dados.profissionais||[];
+  $("#app").innerHTML='<div class="card"><h2>Equipe</h2>'+seletorLoja()
+    +(profs.length?profs.map(p=>'<div class="item"><div class="corpo"><b>'+esc(p.nome)+"</b> "
+      +(p.ativo?'<span class="etiqueta ok">ativo</span>':'<span class="etiqueta erro">inativo</span>')
+      +'<div class="suave pequeno">'+esc(p.especialidade||"")+" · comissão "+Number(p.comissao_pct||0)+"%</div>"
+      +'<div class="acoes"><button class="mini" onclick="editarProfissional(\''+p.id+'\')">Editar</button>'
+      +'<button class="mini" onclick="alternarAtivo(\'profissional\',\''+p.id+'\','+(!p.ativo)+')">'+(p.ativo?"Desativar":"Ativar")+"</button>"
+      +'<button class="mini perigo" onclick="excluirCadastro(\'profissional\',\''+p.id+'\',\''+esc(p.nome)+'\')">Excluir</button>'
+      +"</div></div></div>").join("")
+      :'<p class="suave">Nenhum profissional ainda. Cadastre o primeiro abaixo.</p>')
+    +'<h3>Novo profissional</h3><div class="grade">'
+    +'<div><label for="np_nome">Nome *</label><input id="np_nome" placeholder="Ex.: Carlos"></div>'
+    +'<div><label for="np_esp">Especialidade</label><input id="np_esp" placeholder="Ex.: degradê, coloração, alongamento"></div>'
+    +'<div><label for="np_comissao">Comissão (%)</label><input id="np_comissao" type="number" min="0" max="100" step="1" value="40"></div></div>'
+    +'<div class="linha"><button class="principal" onclick="salvarProfissional()">Cadastrar profissional</button></div></div>';
+}
+window.salvarProfissional=async()=>{
+  const nome=$("#np_nome").value.trim();if(!nome){toast("Informe o nome.");return;}
+  try{await rpc("ag_admin_salvar_cadastro",{p_login:ADM.login,p_senha_hash:ADM.hash,
+    p_loja_id:ADM.loja.id,p_tipo:"profissional",p_id:null,
+    p_dados:{nome,especialidade:$("#np_esp").value.trim(),
+      comissao_pct:Number($("#np_comissao").value||0),ativo:true}});
+    toast("Profissional cadastrado.");await recarregar();}catch(e){toast(e.message);}
+};
+window.editarProfissional=id=>{
+  const p=(ADM.dados.profissionais||[]).find(x=>x.id===id);if(!p)return;
+  const nome=prompt("Nome:",p.nome);if(!nome)return;
+  const esp=prompt("Especialidade:",p.especialidade||"");if(esp===null)return;
+  const com=prompt("Comissão (%):",p.comissao_pct||0);if(com===null)return;
+  rpc("ag_admin_salvar_cadastro",{p_login:ADM.login,p_senha_hash:ADM.hash,
+    p_loja_id:ADM.loja.id,p_tipo:"profissional",p_id:id,
+    p_dados:{nome,especialidade:esp,comissao_pct:Number(com||0),ativo:p.ativo}})
+    .then(()=>recarregar()).catch(e=>toast(e.message));
+};
+window.alternarAtivo=async(tipo,id,ativo)=>{
+  const lista=tipo==="profissional"?ADM.dados.profissionais:ADM.dados.servicos;
+  const item=(lista||[]).find(x=>x.id===id);if(!item)return;
+  const dados=Object.assign({},item,{ativo});
+  try{await rpc("ag_admin_salvar_cadastro",{p_login:ADM.login,p_senha_hash:ADM.hash,
+    p_loja_id:ADM.loja.id,p_tipo:tipo,p_id:id,p_dados:dados});await recarregar();}
+  catch(e){toast(e.message);}
+};
+function renderServicos(){
+  const servs=ADM.dados.servicos||[];
+  $("#app").innerHTML='<div class="card"><h2>Serviços</h2>'+seletorLoja()
+    +(servs.length?servs.map(s=>'<div class="item"><div class="corpo"><b>'+esc(s.nome)+"</b> "
+      +(s.ativo?'<span class="etiqueta ok">ativo</span>':'<span class="etiqueta erro">inativo</span>')
+      +'<div class="suave pequeno">'+s.duracao_min+" min · "+dinheiro(s.preco)+"</div>"
+      +'<div class="acoes"><button class="mini" onclick="editarServico(\''+s.id+'\')">Editar</button>'
+      +'<button class="mini" onclick="alternarAtivo(\'servico\',\''+s.id+'\','+(!s.ativo)+')">'+(s.ativo?"Desativar":"Ativar")+"</button>"
+      +'<button class="mini perigo" onclick="excluirCadastro(\'servico\',\''+s.id+'\',\''+esc(s.nome)+'\')">Excluir</button>'
+      +"</div></div></div>").join("")
+      :'<p class="suave">Nenhum serviço ainda. Cadastre o primeiro abaixo.</p>')
+    +'<h3>Novo serviço</h3><div class="grade">'
+    +'<div><label for="ns_nome">Nome *</label><input id="ns_nome" placeholder="Ex.: Corte + barba"></div>'
+    +'<div><label for="ns_duracao">Duração (minutos)</label><input id="ns_duracao" type="number" min="5" step="5" value="40"></div>'
+    +'<div><label for="ns_preco">Preço (R$)</label><input id="ns_preco" type="number" min="0" step="0.01" value="50"></div></div>'
+    +'<div class="linha"><button class="principal" onclick="salvarServico()">Cadastrar serviço</button></div></div>';
+}
+window.salvarServico=async()=>{
+  const nome=$("#ns_nome").value.trim();if(!nome){toast("Informe o nome do serviço.");return;}
+  try{await rpc("ag_admin_salvar_cadastro",{p_login:ADM.login,p_senha_hash:ADM.hash,
+    p_loja_id:ADM.loja.id,p_tipo:"servico",p_id:null,
+    p_dados:{nome,duracao_min:Number($("#ns_duracao").value||30),
+      preco:Number($("#ns_preco").value||0),ativo:true}});
+    toast("Serviço cadastrado.");await recarregar();}catch(e){toast(e.message);}
+};
+window.editarServico=id=>{
+  const s=(ADM.dados.servicos||[]).find(x=>x.id===id);if(!s)return;
+  const nome=prompt("Nome do serviço:",s.nome);if(!nome)return;
+  const dur=prompt("Duração (minutos):",s.duracao_min);if(dur===null)return;
+  const preco=prompt("Preço (R$):",s.preco);if(preco===null)return;
+  rpc("ag_admin_salvar_cadastro",{p_login:ADM.login,p_senha_hash:ADM.hash,
+    p_loja_id:ADM.loja.id,p_tipo:"servico",p_id:id,
+    p_dados:{nome,duracao_min:Number(dur||30),preco:Number(String(preco).replace(",",".")||0),ativo:s.ativo}})
+    .then(()=>recarregar()).catch(e=>toast(e.message));
+};
+let finPeriodo="dia";
+function renderFinanceiro(){
+  const hoje=hojeISO();
+  const de=finPeriodo==="dia"?hoje:finPeriodo==="semana"?somarDias(hoje,-6):somarDias(hoje,-29);
+  const lista=(ADM.dados.agendamentos||[]).filter(a=>{
+    const d=new Intl.DateTimeFormat("en-CA",{timeZone:TZ}).format(new Date(a.inicio));
+    return d>=de&&d<=hoje&&a.status==="concluido";});
+  const recebido=lista.filter(a=>a.pago).reduce((s,a)=>s+Number(a.valor||0),0);
+  const aReceber=lista.filter(a=>!a.pago).reduce((s,a)=>s+Number(a.valor||0),0);
+  const porProf={};
+  lista.forEach(a=>{
+    const chave=a.profissional_nome||"—";
+    porProf[chave]=porProf[chave]||{qtd:0,recebido:0};
+    porProf[chave].qtd++;if(a.pago)porProf[chave].recebido+=Number(a.valor||0);});
+  const profs=ADM.dados.profissionais||[];
+  $("#app").innerHTML='<div class="card"><h2>Financeiro</h2>'+seletorLoja()
+    +'<div class="linha">'
+    +[["dia","Hoje"],["semana","7 dias"],["mes","30 dias"]].map(([id,rot])=>
+      '<button class="'+(finPeriodo===id?"principal":"")+'" onclick="finPeriodo=\''+id+'\';renderAdmin()">'+rot+"</button>").join("")
+    +"</div>"
+    +'<div class="grade" style="margin-top:14px">'
+    +'<div class="item"><div class="corpo"><div class="suave pequeno">Recebido</div><b style="font-size:26px" class="gold">'+dinheiro(recebido)+"</b></div></div>"
+    +'<div class="item"><div class="corpo"><div class="suave pequeno">Concluído a receber</div><b style="font-size:26px">'+dinheiro(aReceber)+"</b></div></div>"
+    +'<div class="item"><div class="corpo"><div class="suave pequeno">Atendimentos concluídos</div><b style="font-size:26px">'+lista.length+"</b></div></div></div>"
+    +"<h3>Por profissional (comissão sobre o recebido)</h3>"
+    +(Object.keys(porProf).length
+      ?"<table><tr><th>Profissional</th><th>Atend.</th><th>Recebido</th><th>Comissão</th></tr>"
+        +Object.entries(porProf).map(([nome,v])=>{
+          const p=profs.find(x=>x.nome===nome);
+          const pct=p?Number(p.comissao_pct||0):0;
+          return "<tr><td>"+esc(nome)+"</td><td>"+v.qtd+"</td><td>"+dinheiro(v.recebido)
+            +"</td><td>"+dinheiro(v.recebido*pct/100)+" ("+pct+"%)</td></tr>";}).join("")+"</table>"
+      :'<p class="suave">Nenhum atendimento concluído no período. Conclua na aba Agenda para cair aqui.</p>')
+    +"</div>";
+}
+
+/* ===== Modo Balcão: tela da loja com aviso por voz gravada ===== */
+const AUDIO_AVISO={novo_agendamento:"./audio/novo-agendamento.mp3",
+  lembrete:"./audio/lembrete-20.mp3",cliente_chegou:"./audio/cliente-chegou.mp3",
+  cancelamento:"./audio/cancelamento.mp3"};
+let balcaoAlerta=null,balcaoSomLigado=false;
+function tocarAviso(tipo){
+  if(!balcaoSomLigado)return;
+  const src=AUDIO_AVISO[tipo];if(!src)return;
+  try{const a=new Audio(src);a.play().catch(()=>{});}catch(e){}
+}
+window.balcaoLigarSom=()=>{
+  balcaoSomLigado=true;
+  try{const a=new Audio(AUDIO_AVISO.novo_agendamento);a.volume=0.01;a.play().catch(()=>{});}catch(e){}
+  toast("Som do balcão ligado. Deixe esta tela aberta na loja.");
+  renderBalcao();
+};
+async function balcaoAtualizar(){
+  if(ADM.aba!=="balcao")return;
+  try{
+    await carregarDados();
+    const agora=Date.now();
+    const novos=(ADM.dados.avisos||[]).filter(a=>
+      a.status==="pendente"&&a.tipo!=="mensagem_cliente"
+      &&new Date(a.disparar_em).getTime()<=agora&&!ADM.avisosMostrados.has(a.id));
+    for(const aviso of novos){
+      ADM.avisosMostrados.add(aviso.id);
+      balcaoAlerta=aviso;tocarAviso(aviso.tipo);
+      rpc("ag_admin_aviso_status",{p_login:ADM.login,p_senha_hash:ADM.hash,
+        p_id:aviso.id,p_status:"mostrado"}).catch(()=>{});
+    }
+    renderBalcao();
+  }catch(e){/* mantém a tela; tenta de novo no próximo ciclo */}
+}
+function renderBalcao(){
+  const agora=new Date();
+  const hoje=hojeISO();
+  const lista=agendamentosDoDia(hoje).filter(a=>!["cancelado","faltou"].includes(a.status));
+  const proximo=lista.find(a=>["marcado","confirmado"].includes(a.status)
+    &&new Date(a.fim).getTime()>agora.getTime());
+  const faltam=proximo?Math.round((new Date(proximo.inicio)-agora)/60000):null;
+  $("#app").innerHTML='<div class="card balcao"><h2>Modo Balcão — '+esc(ADM.loja.nome)+"</h2>"
+    +'<div class="relogio">'+fmtHora(agora)+'</div><div class="data">'+esc(diaSemanaNome(hoje))+", "+fmtData(hoje)+"</div>"
+    +(balcaoSomLigado?"":'<div class="aviso">Toque no botão para ligar o aviso por voz. O navegador só libera o som depois do primeiro toque.<div class="linha"><button class="principal" onclick="balcaoLigarSom()">🔊 Ligar o som do balcão</button></div></div>')
+    +(balcaoAlerta?'<div class="alerta"><div class="titulo">'+esc(balcaoAlerta.titulo)+'</div><div class="texto">'+esc(balcaoAlerta.texto)
+      +'</div><div class="linha"><button class="principal" onclick="balcaoAlerta=null;renderBalcao()">Entendi</button></div></div>':"")
+    +(proximo?'<div class="proximo"><div class="suave">Próximo cliente'
+      +(faltam!==null?(faltam>0?" · faltam "+faltam+" min":" · é agora"):"")+'</div>'
+      +'<div class="quem">'+fmtHora(proximo.inicio)+" — "+esc(proximo.cliente_nome||"Cliente")+"</div>"
+      +'<div class="oque">'+esc(proximo.servico_nome||"")+" com "+esc(proximo.profissional_nome||"—")+"</div></div>"
+      :'<div class="proximo"><div class="quem">Sem próximo horário hoje</div><div class="oque">Quando alguém marcar pelo link ou pela Alexa, o aviso toca aqui na hora.</div></div>')
+    +'<div class="lista"><h3>Agenda de hoje</h3>'
+    +(lista.length?lista.map(a=>itemAgendamento(a,false)).join(""):'<p class="suave">Nenhum agendamento hoje.</p>')
+    +"</div>"
+    +'<p class="suave pequeno">Aviso por voz: frases gravadas na voz do sistema; o nome e o horário aparecem grandes na tela. '
+    +'A Alexa também avisa pelo lembrete de '+(ADM.loja.config.aviso_min||20)+' minutos e pela notificação de novo agendamento.</p></div>';
+  if(!ADM.balcaoTimer)ADM.balcaoTimer=setInterval(balcaoAtualizar,15000);
+}
+
+/* ===== Loja / Alexa / configurações ===== */
+const DIAS_NOME=["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+function renderLoja(){
+  const loja=ADM.loja||{nome:"",slug:"",tipo:"barbearia",whatsapp:"",endereco:"",config:{},ativo:true,tem_chave:false};
+  const cfg=loja.config||{};
+  const horarios=cfg.horarios||{};
+  const linkPublico=location.origin+location.pathname+"?loja="+encodeURIComponent(loja.slug||"");
+  $("#app").innerHTML='<div class="card"><h2>Loja e configurações</h2>'+seletorLoja()
+    +'<div class="grade"><div><label for="lj_nome">Nome da loja *</label><input id="lj_nome" value="'+esc(loja.nome)+'"></div>'
+    +'<div><label for="lj_tipo">Tipo</label><select id="lj_tipo">'
+    +Object.entries(TIPO_LOJA).map(([id,rot])=>'<option value="'+id+'"'+(loja.tipo===id?" selected":"")+">"+rot+"</option>").join("")+"</select></div>"
+    +'<div><label for="lj_slug">Endereço do link (sem espaço)</label><input id="lj_slug" value="'+esc(loja.slug)+'" placeholder="ex.: barbearia-do-carlos"></div>'
+    +'<div><label for="lj_whats">WhatsApp da loja</label><input id="lj_whats" inputmode="tel" value="'+esc(loja.whatsapp)+'"></div></div>'
+    +'<label for="lj_endereco">Endereço</label><input id="lj_endereco" value="'+esc(loja.endereco)+'">'
+    +"<h3>Horário de funcionamento</h3>"
+    +DIAS_NOME.map((nome,d)=>{
+      const faixa=horarios[String(d)];
+      return '<div class="grade" style="align-items:end"><div><label>'+nome+'</label>'
+        +'<select id="lj_dia_'+d+'"><option value="aberto"'+(faixa?" selected":"")+'>Aberto</option><option value="fechado"'+(!faixa?" selected":"")+">Fechado</option></select></div>"
+        +'<div style="display:flex;gap:8px"><input type="time" id="lj_abre_'+d+'" value="'+(faixa?faixa[0]:"09:00")+'">'
+        +'<input type="time" id="lj_fecha_'+d+'" value="'+(faixa?faixa[1]:"18:00")+'"></div></div>';}).join("")
+    +'<div class="grade"><div><label for="lj_almoco_ini">Almoço: fecha às (vazio = sem pausa)</label><input type="time" id="lj_almoco_ini" value="'+(cfg.almoco?cfg.almoco[0]:"")+'"></div>'
+    +'<div><label for="lj_almoco_fim">Almoço: reabre às</label><input type="time" id="lj_almoco_fim" value="'+(cfg.almoco?cfg.almoco[1]:"")+'"></div>'
+    +'<div><label for="lj_intervalo">Intervalo entre horários (min)</label><input type="number" id="lj_intervalo" min="5" step="5" value="'+(cfg.intervalo_min||30)+'"></div>'
+    +'<div><label for="lj_antecedencia">Antecedência mínima do link (min)</label><input type="number" id="lj_antecedencia" min="0" step="5" value="'+(cfg.antecedencia_min==null?30:cfg.antecedencia_min)+'"></div>'
+    +'<div><label for="lj_aviso">Avisar quantos minutos antes</label><input type="number" id="lj_aviso" min="1" step="1" value="'+(cfg.aviso_min||20)+'"></div>'
+    +'<div><label for="lj_diasmax">Agendar até quantos dias à frente</label><input type="number" id="lj_diasmax" min="1" max="90" value="'+(cfg.dias_max||30)+'"></div></div>'
+    +'<div class="linha"><button class="principal" onclick="salvarLoja()">Salvar loja</button>'
+    +(ADM.loja?'<button onclick="novaLoja()">Cadastrar outra loja</button>':"")+"</div>"
+    +(ADM.loja?'<h3>Link de agendamento do cliente</h3><div class="chave">'+esc(linkPublico)+"</div>"
+      +'<div class="linha"><button onclick="copiarTexto(\''+esc(linkPublico)+'\')">Copiar link</button>'
+      +'<a class="btn" target="_blank" rel="noopener" href="'+esc(linkPublico)+'">Abrir como cliente</a>'
+      +'<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent("Agende seu horário aqui: "+linkPublico)+'">Enviar no WhatsApp</a></div>'
+      +"<h3>Alexa da loja</h3>"
+      +'<p class="suave">A skill da Alexa usa uma <b>chave da loja</b>. Gere a chave, copie e cole na variável <b>MK_AGENDA_CHAVE</b> da Lambda da skill (passo a passo no arquivo README-ALEXA.md do pacote). A chave aparece <b>uma única vez</b>; no banco fica só o código dela embaralhado.</p>'
+      +(loja.tem_chave?'<p><span class="etiqueta ok">chave já gerada</span> <span class="suave pequeno">Gerar outra invalida a anterior na Alexa.</span></p>'
+        :'<p><span class="etiqueta gold">sem chave ainda</span></p>')
+      +(ADM.chaveNova?'<div class="chave">'+esc(ADM.chaveNova)+'</div><div class="linha"><button class="principal" onclick="copiarTexto(\''+esc(ADM.chaveNova)+'\')">Copiar a chave agora</button></div>':"")
+      +'<div class="linha"><button onclick="gerarChaveAlexa()">'+(loja.tem_chave?"Gerar nova chave da Alexa":"Gerar chave da Alexa")+"</button></div>"
+      +'<div class="aviso"><b>Como a Alexa avisa:</b> ao marcar horário, ela cria um <b>lembrete</b> de '
+      +(cfg.aviso_min||20)+' minutos antes e a Alexa fala o aviso na hora certa. Novo agendamento pelo link vira '
+      +'<b>notificação</b> no Echo (luz amarela e “Alexa, quais são minhas notificações”). '
+      +'A Amazon não deixa a skill falar sozinha do nada: quem fala na hora é o lembrete e o <b>Modo Balcão</b> aberto na loja.</div>'
+      :"")
+    +"</div>";
+}
+window.copiarTexto=async txt=>{
+  try{await navigator.clipboard.writeText(txt);toast("Copiado.");}
+  catch(e){prompt("Copie aqui:",txt);}
+};
+window.novaLoja=()=>{ADM.loja=null;ADM.dados=null;ADM.chaveNova="";renderLoja();};
+window.salvarLoja=async()=>{
+  const horarios={};
+  for(let d=0;d<7;d++){
+    horarios[String(d)]=$("#lj_dia_"+d).value==="aberto"
+      ?[$("#lj_abre_"+d).value||"09:00",$("#lj_fecha_"+d).value||"18:00"]:null;
+  }
+  const almocoIni=$("#lj_almoco_ini").value,almocoFim=$("#lj_almoco_fim").value;
+  const dados={nome:$("#lj_nome").value.trim(),tipo:$("#lj_tipo").value,
+    slug:$("#lj_slug").value.trim(),whatsapp:soDig($("#lj_whats").value),
+    endereco:$("#lj_endereco").value.trim(),ativo:true,
+    config:{horarios,intervalo_min:Number($("#lj_intervalo").value||30),
+      antecedencia_min:Number($("#lj_antecedencia").value||0),
+      aviso_min:Number($("#lj_aviso").value||20),
+      dias_max:Number($("#lj_diasmax").value||30),
+      almoco:(almocoIni&&almocoFim)?[almocoIni,almocoFim]:null}};
+  if(!dados.nome){toast("Informe o nome da loja.");return;}
+  if(!dados.slug){toast("Informe o endereço do link.");return;}
+  try{
+    const r=await rpc("ag_admin_salvar_loja",{p_login:ADM.login,p_senha_hash:ADM.hash,
+      p_id:ADM.loja?ADM.loja.id:null,p_dados:dados});
+    ADM.lojas=await rpc("ag_admin_lojas",{p_login:ADM.login,p_senha_hash:ADM.hash})||[];
+    ADM.loja=ADM.lojas.find(l=>l.id===r.id)||ADM.lojas[0];
+    await carregarDados();toast("Loja salva.");renderAdmin();
+  }catch(e){toast(e.message);}
+};
+window.gerarChaveAlexa=async()=>{
+  if(ADM.loja.tem_chave&&!confirm("Gerar uma chave nova? A chave atual para de funcionar na Alexa até você trocar lá também."))return;
+  const bytes=new Uint8Array(24);crypto.getRandomValues(bytes);
+  const chave="mkagenda_"+[...bytes].map(b=>b.toString(16).padStart(2,"0")).join("");
+  try{
+    await rpc("ag_admin_definir_chave",{p_login:ADM.login,p_senha_hash:ADM.hash,
+      p_loja_id:ADM.loja.id,p_chave_hash:await sha256(chave)});
+    ADM.chaveNova=chave;ADM.loja.tem_chave=true;
+    toast("Chave gerada. Copie agora: ela não aparece de novo.");
+    renderAdmin();
+  }catch(e){toast(e.message);}
+};
+function renderAprenda(){
+  $("#app").innerHTML='<div class="card"><h2>▶ Aprenda comigo</h2>'
+  +"<h3>1. Monte a loja</h3><p>Na aba <b>Loja/Alexa</b>, coloque nome, tipo (barbearia, salão, unhas), WhatsApp, endereço do link e horários de funcionamento. Depois cadastre a <b>Equipe</b> (com a comissão de cada um) e os <b>Serviços</b> (duração e preço).</p>"
+  +"<h3>2. Mande o link para o cliente</h3><p>Na aba <b>Loja/Alexa</b> fica o link de agendamento. Mande no WhatsApp e coloque na bio do Instagram. O cliente escolhe serviço, profissional, dia e horário livre de verdade — horário ocupado não aparece e o sistema confere de novo ao confirmar, sem choque.</p>"
+  +"<h3>3. Acompanhe o dia</h3><p>Na <b>Agenda</b>, veja o dia ou a semana. Toque em <b>Chegou</b>, <b>Atendendo</b> e <b>Concluir e receber</b>. O botão <b>Lembrar no WhatsApp</b> já abre a conversa com a mensagem pronta.</p>"
+  +"<h3>4. Modo Balcão com voz</h3><p>Deixe um tablet, celular ou TV da loja aberto na aba <b>Balcão</b> e toque em <b>Ligar o som</b>. Novo horário marcado toca o aviso na hora, e faltando os minutos configurados ele avisa para agilizar. O nome e o horário aparecem grandes na tela.</p>"
+  +"<h3>5. Alexa</h3><p>Gere a <b>chave da loja</b> na aba Loja/Alexa e siga o passo a passo do arquivo <b>README-ALEXA.md</b> para criar a skill gratuita na Amazon. Depois é só falar: “Alexa, abrir agenda MK”, “quem é o próximo cliente?”, “marca um corte para o João amanhã às dez”, “manda mensagem para o João dizendo que atrasou dez minutos”.</p>"
+  +"<h3>6. Mensagem para o cliente</h3><p>Quando você pede pela Alexa e o envio automático não está ligado, a mensagem fica pronta na aba <b>Agenda</b>: um toque em <b>Enviar no WhatsApp</b> e ela sai do número da loja. A Alexa sempre fala a verdade: se só deixou pronta, ela diz que deixou pronta.</p>"
+  +"<h3>7. Financeiro</h3><p>Atendimento concluído e pago cai no <b>Financeiro</b>, com recebido, a receber e a comissão de cada profissional no período.</p>"
+  +"</div>";
+}
+function renderAdmin(){
+  if(!ADM.loja&&ADM.aba!=="loja"&&ADM.aba!=="aprenda"){
+    $("#app").innerHTML='<div class="card"><h2>Bem-vindo ao MK Agenda</h2>'
+      +'<p class="suave">Primeiro cadastre a loja: nome, tipo, horários e o endereço do link do cliente.</p>'
+      +'<div class="linha"><button class="principal" onclick="irAba(\'loja\')">Cadastrar minha loja</button></div></div>';
+    return;
+  }
+  if(ADM.aba==="agenda")renderAgenda();
+  else if(ADM.aba==="agendar")renderAgendar();
+  else if(ADM.aba==="clientes")renderClientes();
+  else if(ADM.aba==="equipe")renderEquipe();
+  else if(ADM.aba==="servicos")renderServicos();
+  else if(ADM.aba==="financeiro")renderFinanceiro();
+  else if(ADM.aba==="balcao")renderBalcao();
+  else if(ADM.aba==="loja")renderLoja();
+  else renderAprenda();
+}
+async function iniciarAdmin(){
+  const salvo=sessionStorage.getItem("ag_adm");
+  if(salvo){
+    try{
+      const s=JSON.parse(salvo);ADM.login=s.login;ADM.hash=s.hash;
+      ADM.lojas=await rpc("ag_admin_lojas",{p_login:ADM.login,p_senha_hash:ADM.hash})||[];
+      if(ADM.lojas.length){ADM.loja=ADM.lojas[0];await carregarDados();}
+      renderAbas();renderAdmin();return;
+    }catch(e){sessionStorage.removeItem("ag_adm");}
+  }
+  renderLogin();
+}
+if(SLUG)iniciarPublico();else iniciarAdmin();
+if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
+</script>
+</body>
+</html>

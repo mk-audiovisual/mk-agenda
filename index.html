@@ -84,7 +84,7 @@ td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertic
       <h1 id="tituloSistema">MK Agenda</h1>
       <p id="subtituloSistema">Barbearia, salão e unhas</p>
     </div>
-    <span class="selo">v1</span>
+    <span class="selo">v2</span>
   </header>
   <main id="app"><div class="card"><p class="suave">Carregando…</p></div></main>
   <div class="rodape">MK APPs · Desenvolvedor: Claudinho Maceió</div>
@@ -262,13 +262,13 @@ window.irAba=id=>{
 function renderLogin(){
   $("#app").innerHTML='<div class="card"><h2>Área da loja</h2>'
   +'<p class="suave">Entre com o login da Central MK. O cliente agenda pelo link público da loja, sem login.</p>'
-  +'<label for="adm_login">Login</label><input id="adm_login" autocomplete="username">'
+  +'<label for="adm_login">Login</label><input id="adm_login" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="claudinho">'
   +'<label for="adm_senha">Senha</label><input id="adm_senha" type="password" autocomplete="current-password">'
   +'<div class="linha"><button class="principal" onclick="admEntrar()">Entrar</button></div>'
   +'<p class="suave pequeno">Esqueceu a senha? A troca é feita na Central, com aprovação do administrador.</p></div>';
 }
 window.admEntrar=async()=>{
-  const login=$("#adm_login").value.trim(),senha=$("#adm_senha").value;
+  const login=$("#adm_login").value.trim().toLowerCase(),senha=$("#adm_senha").value;
   if(!login||!senha){toast("Informe login e senha.");return;}
   try{
     ADM.login=login;ADM.hash=await sha256(login+"|"+senha);
@@ -276,7 +276,7 @@ window.admEntrar=async()=>{
     sessionStorage.setItem("ag_adm",JSON.stringify({login:ADM.login,hash:ADM.hash}));
     if(ADM.lojas.length){ADM.loja=ADM.lojas[0];await carregarDados();}
     renderAbas();renderAdmin();
-  }catch(e){toast(e.message==="sem permissao"?"Login ou senha não conferem, ou sem permissão neste sistema.":e.message);}
+  }catch(e){toast(e.message==="sem permissao"?"Login ou senha não conferem. Use o mesmo login e a mesma senha da Central MK.":e.message);}
 };
 async function carregarDados(){
   if(!ADM.loja)return;

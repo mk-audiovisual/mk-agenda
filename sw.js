@@ -1,4 +1,4 @@
-const CACHE="mk-agenda-v1";
+const CACHE="mk-agenda-v2";
 const ARQUIVOS=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png",
   "./audio/novo-agendamento.mp3","./audio/lembrete-20.mp3",
   "./audio/cliente-chegou.mp3","./audio/cancelamento.mp3"];
